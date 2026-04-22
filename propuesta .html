@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Universo Eres Tú ❤️</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #020205;
+            font-family: 'Arial', sans-serif;
+            color: white;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .screen {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .active { display: flex; }
+
+        /* --- Pantalla de Inicio --- */
+        #proposal-screen {
+            background: radial-gradient(circle, #ffdee9 0%, #ffafbd 100%);
+            flex-direction: column;
+        }
+
+        .kitty-bg {
+            width: 180px;
+            margin-bottom: 20px;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .proposal-box { text-align: center; z-index: 10; }
+        h1 { 
+            font-size: 2.2rem; 
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8); 
+            color: #d63384;
+            margin-bottom: 40px; 
+            padding: 0 20px;
+        }
+
+        .btn-group {
+            position: relative;
+            height: 100px;
+            width: 300px;
+            margin: 0 auto;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #yes-btn {
+            background: #ff2e63;
+            color: white;
+            box-shadow: 0 0 25px #ff2e63;
+        }
+
+        #no-btn {
+            background: #fff;
+            color: #ff2e63;
+            position: absolute;
+        }
+
+        /* --- GALAXIA --- */
+        #galaxy-screen {
+            background: radial-gradient(circle at center, #2d001a 0%, #000 100%);
+            perspective: 1000px;
+            touch-action: none;
+        }
+
+        #zoom-layer {
+            transition: transform 0.1s ease-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        #galaxy-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 1px;
+            height: 1px;
+        }
+
+        .center-sun {
+            position: absolute;
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .kitty-core {
+            width: 130px; 
+            filter: drop-shadow(0 0 25px #ff00ff);
+            animation: pulseCore 4s infinite ease-in-out;
+        }
+
+        @keyframes pulseCore {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .word-orbit {
+            position: absolute;
+            white-space: nowrap;
+            font-weight: bold;
+            animation: orbit linear infinite, twinkle 3s infinite ease-in-out;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        .galaxy-ring {
+            position: absolute;
+            border: 1.5px solid rgba(255, 182, 193, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes orbit {
+            from { transform: rotate(0deg) translateX(var(--distance)) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(var(--distance)) rotate(-360deg); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://files.catbox.moe/s3hbg5.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="proposal-screen" class="screen active">
+        <img src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG24.png" class="kitty-bg" alt="Hello Kitty">
+        <div class="proposal-box">
+            <h1>¿Quieres ser mi novia? ❤️</h1>
+            <div class="btn-group">
+                <button id="yes-btn">SÍ</button>
+                <button id="no-btn">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="galaxy-screen" class="screen">
+        <div id="zoom-layer">
+            <div id="galaxy-container">
+                <div class="center-sun">
+                    <img src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG11.png" class="kitty-core" alt="Kitty Core">
+                    <h2 style="color: #ffb6c1; text-shadow: 0 0 20px #ff00ff; letter-spacing: 5px; margin-top: 10px;">MI UNIVERSO</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const galaxyScreen = document.getElementById('galaxy-screen');
+        const proposalScreen = document.getElementById('proposal-screen');
+        const galaxyContainer = document.getElementById('galaxy-container');
+        const zoomLayer = document.getElementById('zoom-layer');
+        // Referencia al audio
+        const audio = document.getElementById('bg-music');
+
+        function moveButton() {
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveButton(); });
+
+        yesBtn.addEventListener('click', () => {
+            proposalScreen.classList.remove('active');
+            galaxyScreen.classList.add('active');
+            
+            // Iniciar música al hacer clic
+            audio.play().catch(e => console.log("La reproducción requiere interacción previa"));
+            
+            generarGalaxia();
+        });
+
+        // Zoom Logic
+        let scale = 1;
+        window.addEventListener('wheel', (e) => {
+            scale += e.deltaY * -0.001;
+            scale = Math.min(Math.max(0.2, scale), 8);
+            zoomLayer.style.transform = `scale(${scale})`;
+        });
+
+        let prevDiff = -1;
+        galaxyScreen.ontouchmove = (ev) => {
+            if (ev.touches.length === 2) {
+                let curDiff = Math.hypot(ev.touches[0].pageX - ev.touches[1].pageX, ev.touches[0].pageY - ev.touches[1].pageY);
+                if (prevDiff > 0) {
+                    if (curDiff > prevDiff) scale += 0.04;
+                    else scale -= 0.04;
+                }
+                prevDiff = curDiff;
+                scale = Math.min(Math.max(0.2, scale), 8);
+                zoomLayer.style.transform = `scale(${scale})`;
+            }
+        };
+        galaxyScreen.ontouchend = () => { prevDiff = -1; };
+
+        const palabras = [
+            "Mi niña🥰", "Mi todo🥺", "💞Te amo", "Mi vida💘", 
+            "Eres mi paz❤️‍🩹", "Preciosa😍", "Mi luz💫", "ojitos", 
+            "Mi sueño", "Bonita", "Mi amor", "Mundo🌏", 
+            "Siempre tu", "Mi estrella✨", "Mi Reina👑", 
+            "Hermosa😍", "Mi cielo🌌", "Eres mi todo💎",
+            "Mi sol☀️", "Mi princesa👑", "Mi florecita 🌸",
+            "Mi universo🪐", "Destino💖", "Cariño mío", "Mi tesoro🎁",
+            "Mi lugar feliz", "La mejor", "Amor eterno∞", "Mi risa",
+            "Eres mi magia✨", "Dueña de mi ser", "Mi mejor versión",
+            "Dulce amor🍭", "Mi refugio", "Compañera", "Mi sol radiante☀️",
+            "Mi otra mitad🌓", "Tú y yo💞", "Vida mía"💖, "Mi destino"
+        ];
+
+        function generarGalaxia() {
+            for (let j = 0; j < 12; j++) {
+                const ring = document.createElement('div');
+                ring.className = 'galaxy-ring';
+                const size = 200 + (j * 160);
+                ring.style.width = size + 'px';
+                ring.style.height = size + 'px';
+                galaxyContainer.appendChild(ring);
+            }
+
+            for (let i = 0; i < 130; i++) {
+                const span = document.createElement('span');
+                span.className = 'word-orbit';
+                span.innerText = palabras[i % palabras.length];
+                
+                const distancia = 130 + Math.random() * 950;
+                const duracion = 60 + Math.random() * 80; 
+                const retraso = -(Math.random() * 120);
+                
+                span.style.setProperty('--distance', `${distancia}px`);
+                span.style.animationDuration = `${duracion}s, ${2 + Math.random() * 3}s`;
+                span.style.animationDelay = `${retraso}s, ${Math.random() * 5}s`;
+                
+                const colores = ['#ffffff', '#ffb6c1', '#ff69b4', '#ff1493', '#fff0f5', '#e0b0ff'];
+                const colorElegido = colores[Math.floor(Math.random() * colores.length)];
+                span.style.color = colorElegido;
+                span.style.textShadow = `0 0 10px ${colorElegido}`;
+                span.style.fontSize = (0.65 + Math.random() * 0.75) + 'rem';
+
+                galaxyContainer.appendChild(span);
+            }
+        }
+    </script>
+</body>
+</html>
